@@ -83,6 +83,13 @@ O dashboard da execução validada está em [test/k6/open-model.html](test/k6/op
 
 ## Investigação de endpoints lentos
 
-O teste aberto mede separadamente `GET /products` (`products_list`) e `GET /search/products` (`products_search`). O código da API de laboratório aplica perfis de latência nesses endpoints: `/products` aumenta sua espera quando a taxa global passa de 30 e 60 req/s; `/search/products` passa a esperar 2 segundos acima de 60 req/s. Como o modelo aberto gera até 70 iterações/s combinadas, os thresholds de 400 ms podem falhar e identificar os endpoints. O resultado deve ser confirmado no dashboard da execução: os perfis e limites descritos no código não substituem a medição.
+Na execução validada em 13/12/2026, os dois endpoints abaixo ultrapassaram o SLO de duração média de 400 ms:
 
-Guarde o HTML exportado e registre no documento de evidências da entrega a data, o comando e a taxa/latência observadas para cada endpoint. Não classifique respostas 4xx causadas por requisições inválidas como erros da aplicação; os cenários desta suíte enviam dados válidos. A métrica `application_error_rate` conta respostas 5xx e `http_req_failed` acompanha a taxa de falhas HTTP do k6.
+| Endpoint e request realizada | Média observada | Acima do SLO |
+| --- | ---: | ---: |
+| `GET /products?limit=20` — listagem de produtos | **763,07 ms** | 363,07 ms |
+| `GET /search/products?q=Notebook&limit=20` — busca por “Notebook” | **1,89 s** | 1,49 s |
+
+O modelo aberto configurou 35 iterações/s para cada rota e obteve 64,71 requests/s no total. A API de laboratório adiciona latência a `GET /products` conforme a taxa global cresce; em `GET /search/products`, o perfil adiciona cerca de 2 segundos acima de 60 requests/s. Isso explica por que as médias medidas ficaram acima do limite. São resultados observados na execução local, não apenas os atrasos configurados no código da API.
+
+As 2.070 checks passaram e não houve falhas HTTP nem erros 5xx (`application_error_rate`: 0%). Portanto, esses dois endpoints foram identificados por **lentidão**, e não por requests inválidas ou erros da aplicação. Os thresholds de duração falharam como esperado. Consulte o [documento de evidências](docs/evidencias.md) e o [dashboard HTML](test/k6/open-model.html) para os detalhes da execução.
