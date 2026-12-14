@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Notebook",
+    "productId": 1
+  },
+  {
+    "query": "Smartphone",
+    "productId": 2
+  },
+  {
+    "query": "Headphone",
+    "productId": 3
+  },
+  {
+    "query": "Gaming Keyboard",
+    "productId": 4
+  }
+]
